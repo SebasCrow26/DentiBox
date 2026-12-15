@@ -73,14 +73,14 @@ export function AnaliticaAdmin() {
           <div className="text-[0.72rem] text-muted-light">{activos.length} activos, {pedidos.length - activos.length} cancelados</div>
         </div>
         <div className="rounded-md border border-border bg-surface p-5">
-          <div className="text-[0.7rem] font-semibold uppercase text-muted">Ingresos (pedidos activos)</div>
+          <div className="text-[0.7rem] font-semibold uppercase text-muted">Valor de los pedidos</div>
           <div className="mt-1 font-heading text-[1.7rem] font-bold text-navy">{fmtCOP(ingresos)}</div>
           <div className="text-[0.72rem] text-muted-light">Suma de pedidos no cancelados</div>
         </div>
         <div className="rounded-md border border-border bg-surface p-5">
           <div className="text-[0.7rem] font-semibold uppercase text-muted">Clientes registrados</div>
           <div className="mt-1 font-heading text-[1.7rem] font-bold text-navy">{clientesCount}</div>
-          <div className="text-[0.72rem] text-muted-light">Con cuenta y perfil completo</div>
+          <div className="text-[0.72rem] text-muted-light">Con cuenta o sin ella</div>
         </div>
       </div>
 

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { ImagePlus } from "lucide-react";
+import { demoLocal } from "@/lib/demo";
 import { uploadToCloudinary } from "@/lib/cloudinaryUpload";
 
 export function ImageUploadSlot({ value, onChange }: { value: string | null; onChange: (url: string) => void }) {
@@ -16,6 +17,7 @@ export function ImageUploadSlot({ value, onChange }: { value: string | null; onC
       setError("Solo se aceptan imágenes.");
       return;
     }
+    if (demoLocal) return setError("Las fotos se suben solo en la tienda conectada a Cloudinary.");
     setUploading(true);
     setError("");
     try {
@@ -47,7 +49,7 @@ export function ImageUploadSlot({ value, onChange }: { value: string | null; onC
           onChange={(e) => handleFile(e.target.files?.[0])}
         />
         {value ? (
-          <Image src={value} alt="" width={400} height={170} className="h-[170px] w-full object-cover" />
+          <Image unoptimized={value.startsWith("/demostracion/foto/")} src={value} alt="" width={400} height={170} className="h-[170px] w-full object-cover" />
         ) : (
           <div className="flex flex-col items-center gap-1.5 p-6 text-center text-muted-light">
             <ImagePlus size={30} className="text-deep" />

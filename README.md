@@ -1,34 +1,33 @@
 # DentiBox
 
-Depósito digital de insumos odontológicos: catálogo con categorías, carrito,
-checkout sin cuenta obligatoria (nombre + dirección, y aviso automático por
-WhatsApp), cuenta opcional para no volver a llenar el formulario, y panel de
-administración. Next.js 15 (App Router) + TypeScript + Tailwind + Supabase,
-mismo stack que Bodega Cómpralo Colombia y SanMiguel.
+Catálogo de insumos odontológicos para Bogotá con pedidos con o sin cuenta.
+El consultorio envía su lista a cualquier hora. La entrega y el pago en
+efectivo o transferencia se acuerdan por fuera de la página.
 
-## Estructura
+## Probar la tienda y el panel sin tocar los datos del cliente
 
-```
-DentiBox/
-├── app/            ← rutas reales (cada carpeta = una URL)
-│   ├── page.tsx           inicio = catálogo (banner arriba + productos)
-│   ├── catalogo/[id]/       detalle de un producto (modal sobre el catálogo)
-│   ├── contacto/, cuenta/, admin/
-│   └── api/admin/cloudinary-signature/   firma subidas de fotos (solo admin)
-├── components/     ← UI, incluye components/admin/ (panel)
-├── lib/            ← Supabase (client/server), productos, pedidos, whatsapp, cloudinary
-├── middleware.ts    ← refresca la sesión de Supabase en cada request
-└── sql/            ← todo el SQL para pegar en Supabase (ver abajo)
-```
+Con las dependencias instaladas, abre **Abrir DentiBox.cmd** o ejecuta `npm run demo`. En [la tienda local](http://localhost:3123/) puedes hacer un pedido y verlo en [el panel](http://localhost:3123/admin). Deja la ventana del servidor abierta. Usa datos ficticios. Los 24 artículos, precios y pedidos son ejemplos y los cambios se pierden al cerrar el servidor. Las fotos de referencia de Dental 83 y Dental Supply Colombia se descargan solo para esta vista local.
+
+Cierra la demostración antes de compilar o arrancar con `npm run dev`. Ambos usan la carpeta de compilación de Next.js. El modo normal se conecta a Supabase y restringe el panel a cuentas administradoras.
+
+## Activar la nueva versión
+
+Si el proyecto ya tiene el esquema y los perfiles anteriores, ejecuta
+[sql/04_operacion.sql](sql/04_operacion.sql) en el editor de SQL de
+Supabase antes de publicar. El script se puede repetir. Configura la vista
+de precios, las funciones de pedidos, el inventario, los permisos y las rutas.
+Luego ingresa como administrador, guarda la bodega en **Ajustes** y carga los
+productos desde **Inventario**. El catálogo muestra solo productos activos. El pedido se envía directamente desde la tienda.
 
 ## 1. Configurar Supabase
 
 1. Copia `.env.local.example` a `.env.local` y llena `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Project Settings → API).
-2. En el SQL Editor de Supabase, corre en este orden todo lo que hay en `sql/` (si es un proyecto nuevo, hace falta el primero; si ya tenías las tablas de antes, empieza en el segundo):
+2. Para una base nueva, ejecuta los siguientes archivos en el editor de SQL en el orden indicado.
    - `00_schema_base.sql` — las 7 tablas (clientes, productos, pedidos, pedido_items, facturas, promociones, solicitudes_producto) + RLS base. **Solo en un proyecto nuevo/vacío.**
    - `crear_pedido.sql` — checkout de un cliente con cuenta.
    - `crear_pedido_invitado.sql` — checkout sin cuenta (invitado).
-   - `profiles_and_admin.sql` — tabla `profiles` + gate de admin (reemplaza el correo fijo de antes por una columna `is_admin`; al final del archivo se promueve automáticamente a `sebastian.ramos26122005@gmail.com`).
+   - `profiles_and_admin.sql` crea los perfiles y permisos de administración.
+   - `04_operacion.sql` instala la operación diaria y reemplaza las funciones de pedidos anteriores.
 3. Para dar acceso de admin a alguien más en el futuro: que se registre primero, luego `update public.profiles set is_admin = true where email = '...'`.
 
 ## 2. Configurar Cloudinary
@@ -45,7 +44,7 @@ npm install       # usa --legacy-peer-deps automáticamente (ver .npmrc)
 npm run dev
 ```
 
-Abre `http://localhost:3000`.
+Abre `http://localhost:3000`. Para verificar los cambios ejecuta `npm test`, `npm run lint`, `npx tsc --noEmit` y `npm run build`. Las pruebas usan PostgreSQL en memoria con PGlite y datos ficticios.
 
 ## 4. Desplegar en Cloudflare Pages
 
@@ -69,11 +68,27 @@ un problema del código: usa WSL, o simplemente conecta el repo a Cloudflare
 Pages desde su dashboard y deja que el build corra allá (Linux), que es como
 se despliega en la práctica.
 
-## WhatsApp y checkout
+## Pedidos y entregas
 
-`lib/whatsapp.ts` arma el link `wa.me` con el resumen del pedido. El botón
-"Confirmar pedido" del carrito:
-- si hay sesión con perfil completo → usa la RPC `crear_pedido` (tu ficha de cliente ya existe).
-- si no → pide nombre + dirección (teléfono opcional) y usa `crear_pedido_invitado`, que crea la ficha de cliente y el pedido en un solo paso.
-
-En ambos casos el pedido queda guardado en Supabase (con stock descontado de forma atómica) **y además** se abre WhatsApp para avisar de inmediato — no reemplaza uno al otro.
+- En `/` se buscan productos por nombre, marca o presentación. En `/pedido`
+  se revisan los precios vigentes, el nombre, el celular y la dirección. La
+  ubicación es opcional. En `/cuenta` se consultan y repiten pedidos.
+- El pedido se registra en Supabase mediante `crear_pedido` o
+  `crear_pedido_invitado`. Se descuenta solo la cantidad disponible. La ficha
+  del pedido muestra las unidades por encargo. Cancelar repone lo descontado.
+- El aviso de pedido nuevo requiere el panel abierto y la publicación de
+  `pedidos` en Supabase Realtime. El consultorio recibe la confirmación en la misma página.
+- En `/admin` se registran también pedidos que llegan por chat, se marca lo
+  alistado y se separa la entrega del cobro. La remisión se imprime o se guarda
+  en PDF desde el navegador. La factura electrónica se gestiona aparte.
+- En `/admin/ruta` se seleccionan pedidos y se comprueba cada ubicación.
+  Se puede partir de la bodega o del GPS y volver al punto de salida. La ruta
+  atiende primero a los urgentes. Se optimiza el tiempo o los kilómetros
+  de los trayectos disponibles entre paradas. El orden se guarda en la base.
+- El cálculo es exacto para la matriz recibida con hasta 15 paradas en cada
+  grupo de prioridad. En grupos mayores usa una aproximación. No considera
+  tráfico en vivo, tiempos de atención ni consumo del vehículo. Si falla OSRM,
+  el panel avisa y usa distancias en línea recta ajustadas.
+- La búsqueda manual de una dirección usa Nominatim, el mapa usa OpenStreetMap
+  y el cálculo de recorridos envía coordenadas a OSRM. Google Maps y Waze
+  se abren a petición del administrador.

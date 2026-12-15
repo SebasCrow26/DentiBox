@@ -1,0 +1,246 @@
+[
+  {
+    "nombre": "Adhesivo Single Bond Universal",
+    "marca": "3M",
+    "presentacion": "Frasco de 5 g",
+    "categoria": "restauracion",
+    "precio": 155000,
+    "stock": 18,
+    "oferta": 135000,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/10/4391.jpg",
+    "fuente": "https://dentalsupplycolombia.com/producto/adhesivo-universal-single-bond-x-5gr/"
+  },
+  {
+    "nombre": "Guantes de nitrilo azul",
+    "marca": "Vital Medic",
+    "presentacion": "Caja de 100 · Talla M",
+    "categoria": "bioseguridad",
+    "precio": 34000,
+    "stock": 86,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/07/1000204687.jpg",
+    "fuente": "https://dentalsupplycolombia.com/producto/guante-nitrilo/"
+  },
+  {
+    "nombre": "Resina Filtek Z350 XT",
+    "marca": "3M",
+    "presentacion": "Jeringa de 4 g · A2",
+    "categoria": "restauracion",
+    "precio": 112000,
+    "stock": 13,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/06/RESINA-Z350-XT-4-GR-3M.jpg",
+    "fuente": "https://dentalsupplycolombia.com/producto/resina-filtek-z350-xt-3m/"
+  },
+  {
+    "nombre": "Alginato Hydrogum 5",
+    "marca": "Zhermack",
+    "presentacion": "Bolsa de 453 g",
+    "categoria": "impresion",
+    "precio": 64000,
+    "stock": 9,
+    "oferta": 56000,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/08/images-2026-08-31T215859.371.webp",
+    "fuente": "https://dentalsupplycolombia.com/producto/alginato-hidrogum-5-zhermack/"
+  },
+  {
+    "nombre": "Limas manuales K-File",
+    "marca": "Maillefer",
+    "presentacion": "Blíster de 6 · 15–40",
+    "categoria": "endodoncia",
+    "precio": 36000,
+    "stock": 21,
+    "foto": "https://dental83.com/wp-content/uploads/2022/08/2206-LIMAS-15-40-6-8-10-MAILLEFER.jpg",
+    "fuente": "https://dental83.com/producto/limas-manuales-maillefer-primera-serie-fecha-corta/"
+  },
+  {
+    "nombre": "Eyectores de saliva",
+    "marca": "New Stetic",
+    "presentacion": "Bolsa de 100",
+    "categoria": "consumibles",
+    "precio": 12500,
+    "stock": 36,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/07/EyectoresdeSalivaNewStetic.jpg.webp",
+    "fuente": "https://dentalsupplycolombia.com/producto/eyectores-de-saliva-ejet/"
+  },
+  {
+    "nombre": "Tapabocas desechable",
+    "marca": "Vital Medic",
+    "presentacion": "Caja de 50",
+    "categoria": "bioseguridad",
+    "precio": 15900,
+    "stock": 40,
+    "oferta": 12500,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/06/tapabocas-vital-medic.jpg",
+    "fuente": "https://dentalsupplycolombia.com/producto/tapabocas/"
+  },
+  {
+    "nombre": "Brackets Mini Roth 0.022",
+    "marca": "Roth",
+    "presentacion": "Kit de 20 piezas",
+    "categoria": "ortodoncia",
+    "precio": 84000,
+    "stock": 2,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/07/1000187819.png",
+    "fuente": "https://dentalsupplycolombia.com/producto/brackets-mini-roth-022/"
+  },
+  {
+    "nombre": "Espejo bucal de acero",
+    "marca": "Medident",
+    "presentacion": "Unidad · N.º 5",
+    "categoria": "instrumental",
+    "precio": 12500,
+    "stock": 11,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/07/1000204269-removebg-preview.png",
+    "fuente": "https://dentalsupplycolombia.com/producto/espejo-bucal-n-5/"
+  },
+  {
+    "nombre": "Adhesivo Transbond XT",
+    "marca": "3M",
+    "presentacion": "Frasco de 6 ml",
+    "categoria": "ortodoncia",
+    "precio": 155000,
+    "stock": 0,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/10/4201.jpg",
+    "fuente": "https://dentalsupplycolombia.com/producto/adhesivo-transbond-xt-x-6-ml/"
+  },
+  {
+    "nombre": "Discos de pulido Sof-Lex",
+    "marca": "3M",
+    "presentacion": "Paquete de 30",
+    "categoria": "restauracion",
+    "precio": 78000,
+    "stock": 24,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/07/Grano-grueso-Rojo_b640c7bd-f603-4c5f-b72d-d6227433eb81_grande.jpg",
+    "fuente": "https://dentalsupplycolombia.com/producto/discos-sof-lex-paquete-por-30/"
+  },
+  {
+    "nombre": "Bolsas de esterilización",
+    "marca": "Básico",
+    "presentacion": "9 × 26 cm",
+    "categoria": "bioseguridad",
+    "precio": 37500,
+    "stock": 20,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/07/bolsa-para-basico2-scaled.png",
+    "fuente": "https://dentalsupplycolombia.com/producto/bolsa-para-esterilizar-9x26-basico/"
+  },
+  {
+    "nombre": "Resina Filtek Easy Match",
+    "marca": "3M",
+    "presentacion": "Kit de 3 jeringas",
+    "categoria": "restauracion",
+    "precio": 275000,
+    "stock": 14,
+    "oferta": 239000,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/10/4648.jpg",
+    "fuente": "https://dentalsupplycolombia.com/producto/resina-filtek-easy-match-kit-x-3-und/"
+  },
+  {
+    "nombre": "Puntas de papel absorbente",
+    "marca": "Diadent",
+    "presentacion": "Caja · 45–80",
+    "categoria": "endodoncia",
+    "precio": 34500,
+    "stock": 12,
+    "foto": "https://dental83.com/wp-content/uploads/2026/09/PUNTAS-DE-PAPEL-45-80-DIADENT.jpg",
+    "fuente": "https://dental83.com/producto/puntas-de-papel-diadent/"
+  },
+  {
+    "nombre": "Sonda doble WHO Carolina",
+    "marca": "Hu-Friedy",
+    "presentacion": "Unidad",
+    "categoria": "instrumental",
+    "precio": 136000,
+    "stock": 5,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/09/file_00000000ff5c81f5b1bc03f73ff7a650.png",
+    "fuente": "https://dentalsupplycolombia.com/producto/sonda-doble-who-carolina-hu-friedy/"
+  },
+  {
+    "nombre": "Opalescence Boost",
+    "marca": "Ultradent",
+    "presentacion": "Kit de blanqueamiento",
+    "categoria": "estetica",
+    "precio": 325000,
+    "stock": 6,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/07/opalescence-boost-blanqueamiento-ultradent-products-inc-600x600.jpg.webp",
+    "fuente": "https://dentalsupplycolombia.com/producto/blanqueamiento-opalescence-boost/"
+  },
+  {
+    "nombre": "Resina Forma",
+    "marca": "Ultradent",
+    "presentacion": "Jeringa de 4 g",
+    "categoria": "restauracion",
+    "precio": 92000,
+    "stock": 0,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/06/RESINA-FORMA.jpg",
+    "fuente": "https://dentalsupplycolombia.com/producto/resina-forma/"
+  },
+  {
+    "nombre": "Cemento RelyX Universal",
+    "marca": "3M",
+    "presentacion": "Repuesto",
+    "categoria": "restauracion",
+    "precio": 235000,
+    "stock": 7,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/10/4697.jpg",
+    "fuente": "https://dentalsupplycolombia.com/producto/cemento-relyx-universal-refill/"
+  },
+  {
+    "nombre": "Alginato Kromalgin",
+    "marca": "Vannini",
+    "presentacion": "Bolsa de 453 g",
+    "categoria": "impresion",
+    "precio": 37600,
+    "stock": 22,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/07/1000204685-e1784608897431.jpg",
+    "fuente": "https://dentalsupplycolombia.com/producto/alginato-kromalgin-bolsa-de-453-gr/"
+  },
+  {
+    "nombre": "Silicona Speedex",
+    "marca": "Coltene",
+    "presentacion": "Kit de impresión",
+    "categoria": "impresion",
+    "precio": 159000,
+    "stock": 2,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/07/1000169416.jpg",
+    "fuente": "https://dentalsupplycolombia.com/producto/silicona-speedex-trial/"
+  },
+  {
+    "nombre": "Resina Filtek One Bulk Fill",
+    "marca": "3M",
+    "presentacion": "Jeringa de 4 g",
+    "categoria": "restauracion",
+    "precio": 125000,
+    "stock": 20,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/06/one-bulk-fill.jpg",
+    "fuente": "https://dentalsupplycolombia.com/producto/resina-filtek-one-bulk-fill-restorative/"
+  },
+  {
+    "nombre": "Bata desechable para paciente",
+    "marca": "Vital Medic",
+    "presentacion": "Paquete de 10",
+    "categoria": "consumibles",
+    "precio": 25500,
+    "stock": 20,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/07/shopping-13.webp",
+    "fuente": "https://dentalsupplycolombia.com/producto/bata-paciente-desechable-por-10-unidades/"
+  },
+  {
+    "nombre": "Guantes de látex",
+    "marca": "Vital Medic",
+    "presentacion": "Caja de 100 · Talla S",
+    "categoria": "bioseguridad",
+    "precio": 29000,
+    "stock": 40,
+    "foto": "https://dentalsupplycolombia.com/wp-content/uploads/2026/07/1000204689.png",
+    "fuente": "https://dentalsupplycolombia.com/producto/guantes-latex-vital-medic/"
+  },
+  {
+    "nombre": "Enjuague bucal PerioGard",
+    "marca": "Colgate",
+    "presentacion": "Frasco de 250 ml",
+    "categoria": "higiene",
+    "precio": 22000,
+    "stock": 10,
+    "foto": "https://dental83.com/wp-content/uploads/2024/03/2587.webp",
+    "fuente": "https://dental83.com/producto/periogard-enjuague-bucal-colgate-fco-x-250-ml-outlet/"
+  }
+]

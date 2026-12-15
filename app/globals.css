@@ -3,25 +3,93 @@
 @tailwind utilities;
 
 @layer base {
-  * {
-    box-sizing: border-box;
-  }
   html {
-    scroll-behavior: smooth;
+    scroll-padding-block: 5rem;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
   body {
-    background: #f7fafd;
-    color: #12224d;
+    background: #f6f8fb;
+    color: #0f1b3d;
+    font-feature-settings: "cv11", "ss01";
   }
   :focus-visible {
-    outline: 2px solid #1e86e8;
+    outline: 2px solid #1e6fd9;
     outline-offset: 2px;
-    border-radius: 4px;
+  }
+  /* En el celular los campos de 16px evitan que el navegador haga zoom al escribir. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  @media (min-width: 768px) {
+    input,
+    select,
+    textarea {
+      font-size: 15px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .campo {
+    @apply w-full rounded-md border border-border-strong bg-surface px-3.5 py-2.5 text-ink outline-none transition placeholder:text-muted-light focus:border-deep focus:ring-4 focus:ring-accent-soft;
+  }
+  .etiqueta {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+  }
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md px-4 text-[15px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primario {
+    @apply btn bg-deep text-white hover:bg-navy;
+  }
+  .btn-oscuro {
+    @apply btn bg-ink text-white hover:bg-navy;
+  }
+  .btn-borde {
+    @apply btn border border-border-strong bg-surface text-ink hover:border-deep hover:text-deep;
+  }
+  .btn-suave {
+    @apply btn bg-bg-soft text-ink hover:bg-accent-soft hover:text-deep;
+  }
+  .tarjeta {
+    @apply rounded-lg border border-border bg-surface;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
   }
 }
 
 @layer utilities {
-  .placeholder-bg {
-    background-image: repeating-linear-gradient(135deg, #eef5fc, #eef5fc 10px, #e1eefa 10px, #e1eefa 20px);
+  .sin-scroll {
+    scrollbar-width: none;
+  }
+  .sin-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .pb-seguro {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media print {
+  .no-imprimir {
+    display: none !important;
+  }
+  body {
+    background: white;
   }
 }

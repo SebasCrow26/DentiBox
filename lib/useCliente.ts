@@ -18,7 +18,13 @@ export function useCliente() {
       return;
     }
 
+    let activo = true;
+    let actual: string | null | undefined;
     async function loadCliente(currentUser: User | null) {
+      const id = currentUser?.id ?? null;
+      if (!activo || id === actual) return;
+      actual = id;
+      setLoading(true);
       setUser(currentUser);
       if (!currentUser) {
         setCliente(null);
@@ -30,17 +36,18 @@ export function useCliente() {
         getMyCliente(supabase!, currentUser.id),
         getMyProfile(supabase!, currentUser.id),
       ]);
+      if (!activo || id !== actual) return;
       setCliente(c);
       setProfile(p);
       setLoading(false);
     }
 
-    supabase.auth.getUser().then(({ data }) => loadCliente(data.user));
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      loadCliente(session?.user ?? null);
+      // La suscripción incluye la sesión inicial. Las consultas esperan a que termine el evento.
+      setTimeout(() => loadCliente(session?.user ?? null), 0);
     });
 
-    return () => sub.subscription.unsubscribe();
+    return () => { activo = false; sub.subscription.unsubscribe(); };
   }, []);
 
   return {

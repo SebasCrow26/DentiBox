@@ -5,6 +5,11 @@ export const CATEGORIAS = [
   { slug: "bioseguridad", nombre: "Bioseguridad" },
   { slug: "instrumental", nombre: "Instrumental" },
   { slug: "endodoncia", nombre: "Endodoncia" },
+  { slug: "impresion", nombre: "Impresión" },
+  { slug: "estetica", nombre: "Estética" },
+  { slug: "higiene", nombre: "Higiene oral" },
+  { slug: "esterilizacion", nombre: "Esterilización" },
+  { slug: "equipos", nombre: "Equipos" },
   { slug: "consumibles", nombre: "Consumibles" },
 ] as const;
 

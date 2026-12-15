@@ -1,5 +1,5 @@
-import { AdminClient } from "@/components/admin/AdminClient";
+import { Hoy } from "@/components/admin/Hoy";
 
-export default function AdminPage() {
-  return <AdminClient />;
+export default function AdminInicio() {
+  return <Hoy />;
 }

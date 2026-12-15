@@ -1,51 +1,39 @@
-import type { Metadata } from "next";
-import { Space_Grotesk, Inter, IBM_Plex_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
-import { CartProvider } from "@/components/CartContext";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { Toast } from "@/components/Toast";
-import { CartDrawer } from "@/components/CartDrawer";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-space-grotesk",
+const heading = localFont({
+  src: "../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2",
+  weight: "300 700",
+  variable: "--font-heading",
+  display: "swap",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-});
-
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-mono",
+const sans = localFont({
+  src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--font-sans",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "DentiBox | Insumos Odontológicos",
+  title: { default: "DentiBox | Insumos odontológicos en Bogotá", template: "%s | DentiBox" },
   description:
-    "Insumos odontológicos de calidad: restauración, ortodoncia, bioseguridad e instrumental. Pide contra entrega, entrega rápida.",
+    "Depósito dental en Bogotá: pide insumos odontológicos en minutos con entrega en tu consultorio.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://dentibox.pages.dev"),
+};
+
+export const viewport: Viewport = {
+  themeColor: "#12224D",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
-      <body className={`${spaceGrotesk.variable} ${inter.variable} ${plexMono.variable} font-sans text-ink`}>
-        <CartProvider>
-          <Header />
-          <main className="min-h-[70vh]">{children}</main>
-          <Footer />
-          <WhatsAppButton />
-          <Toast />
-          <CartDrawer />
-        </CartProvider>
-      </body>
+      <body className={`${heading.variable} ${sans.variable} font-sans text-ink antialiased`}>{children}</body>
     </html>
   );
 }

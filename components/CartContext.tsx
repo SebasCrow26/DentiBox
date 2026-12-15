@@ -8,109 +8,119 @@ export type CartItem = {
   nombre: string;
   precio: number;
   imagen_url: string | null;
+  presentacion?: string | null;
   cantidad: number;
 };
 
-const STORAGE_KEY = "dentibox_cart";
+import { espacio } from "@/lib/demo";
+const STORAGE_KEY = espacio + "_cart";
+const ULTIMO_KEY = espacio + "_ultimo_pedido";
 
 type CartContextValue = {
   items: CartItem[];
+  listo: boolean;
   cartCount: number;
   cartTotal: number;
-  toastMsg: string | null;
-  isCartOpen: boolean;
-  isGuestFormOpen: boolean;
-  openCart: () => void;
-  closeCart: () => void;
-  openGuestForm: () => void;
-  closeGuestForm: () => void;
-  addToCart: (producto: Producto, cantidad?: number) => void;
-  removeFromCart: (id: string) => void;
-  updateQuantity: (id: string, cantidad: number) => void;
-  clearCart: () => void;
+  cantidadDe: (id: string) => number;
+  setCantidad: (producto: Pick<Producto, "id" | "nombre" | "precio" | "imagen_url" | "presentacion">, cantidad: number) => void;
+  quitar: (id: string) => void;
+  vaciar: () => void;
+  /** Reemplaza o suma una lista (para "repetir pedido"). */
+  cargar: (items: CartItem[], modo?: "sumar" | "reemplazar") => void;
+  ultimoPedido: CartItem[];
+  guardarUltimo: (items: CartItem[]) => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+function leer<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function escribir(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // sin almacenamiento: el carrito sigue funcionando en memoria
+  }
+}
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isGuestFormOpen, setIsGuestFormOpen] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
+  const [ultimoPedido, setUltimo] = useState<CartItem[]>([]);
+  const [listo, setListo] = useState(false);
 
-  // Carga el carrito guardado una sola vez, al montar en el navegador.
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setItems(JSON.parse(raw));
-    } catch {
-      // localStorage bloqueado o corrupto — arranca con carrito vacío.
-    }
-    setHydrated(true);
+    setItems(leer<CartItem[]>(STORAGE_KEY, []));
+    setUltimo(leer<CartItem[]>(ULTIMO_KEY, []));
+    setListo(true);
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    } catch {
-      // ignorar — el carrito sigue funcionando en memoria aunque no persista.
-    }
-  }, [items, hydrated]);
+    if (listo) escribir(STORAGE_KEY, items);
+  }, [items, listo]);
 
-  useEffect(() => {
-    if (!toastMsg) return;
-    const id = setTimeout(() => setToastMsg(null), 2600);
-    return () => clearTimeout(id);
-  }, [toastMsg]);
-
-  const addToCart = useCallback((producto: Producto, cantidad = 1) => {
+  const setCantidad = useCallback<CartContextValue["setCantidad"]>((producto, cantidad) => {
     setItems((prev) => {
-      const existing = prev.find((i) => i.id === producto.id);
-      if (existing) {
-        return prev.map((i) => (i.id === producto.id ? { ...i, cantidad: i.cantidad + cantidad } : i));
-      }
+      const n = Math.max(0, Math.min(999, Math.floor(cantidad)));
+      if (n === 0) return prev.filter((i) => i.id !== producto.id);
+      const existe = prev.some((i) => i.id === producto.id);
+      if (existe) return prev.map((i) => (i.id === producto.id ? { ...i, cantidad: n } : i));
       return [
         ...prev,
-        { id: producto.id, nombre: producto.nombre, precio: producto.precio, imagen_url: producto.imagen_url, cantidad },
+        {
+          id: producto.id,
+          nombre: producto.nombre,
+          precio: Number(producto.precio),
+          imagen_url: producto.imagen_url,
+          presentacion: producto.presentacion ?? null,
+          cantidad: n,
+        },
       ];
     });
-    setToastMsg("Producto agregado al carrito");
   }, []);
 
-  const removeFromCart = useCallback((id: string) => {
-    setItems((prev) => prev.filter((i) => i.id !== id));
-  }, []);
+  const quitar = useCallback((id: string) => setItems((prev) => prev.filter((i) => i.id !== id)), []);
+  const vaciar = useCallback(() => setItems([]), []);
 
-  const updateQuantity = useCallback((id: string, cantidad: number) => {
+  const cargar = useCallback<CartContextValue["cargar"]>((nuevos, modo = "sumar") => {
     setItems((prev) => {
-      if (cantidad <= 0) return prev.filter((i) => i.id !== id);
-      return prev.map((i) => (i.id === id ? { ...i, cantidad } : i));
+      if (modo === "reemplazar") return nuevos.map((i) => ({ ...i }));
+      const mapa = new Map(prev.map((i) => [i.id, { ...i }]));
+      for (const n of nuevos) {
+        const actual = mapa.get(n.id);
+        mapa.set(n.id, actual ? { ...n, cantidad: Math.min(999, actual.cantidad + n.cantidad) } : { ...n });
+      }
+      return Array.from(mapa.values());
     });
   }, []);
 
-  const clearCart = useCallback(() => setItems([]), []);
+  const guardarUltimo = useCallback((lista: CartItem[]) => {
+    setUltimo(lista);
+    escribir(ULTIMO_KEY, lista);
+  }, []);
 
-  const cartCount = useMemo(() => items.reduce((s, i) => s + i.cantidad, 0), [items]);
-  const cartTotal = useMemo(() => items.reduce((s, i) => s + i.precio * i.cantidad, 0), [items]);
-
-  const value: CartContextValue = {
-    items,
-    cartCount,
-    cartTotal,
-    toastMsg,
-    isCartOpen,
-    isGuestFormOpen,
-    openCart: () => setIsCartOpen(true),
-    closeCart: () => setIsCartOpen(false),
-    openGuestForm: () => setIsGuestFormOpen(true),
-    closeGuestForm: () => setIsGuestFormOpen(false),
-    addToCart,
-    removeFromCart,
-    updateQuantity,
-    clearCart,
-  };
+  const value = useMemo<CartContextValue>(() => {
+    const porId = new Map(items.map((i) => [i.id, i.cantidad]));
+    return {
+      items,
+      listo,
+      cartCount: items.reduce((s, i) => s + i.cantidad, 0),
+      cartTotal: items.reduce((s, i) => s + i.precio * i.cantidad, 0),
+      cantidadDe: (id) => porId.get(id) ?? 0,
+      setCantidad,
+      quitar,
+      vaciar,
+      cargar,
+      ultimoPedido,
+      guardarUltimo,
+    };
+  }, [items, listo, setCantidad, quitar, vaciar, cargar, ultimoPedido, guardarUltimo]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

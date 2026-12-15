@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { waLink } from "@/lib/whatsapp";
 import { Search } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { fmtCOP, fmtDateEs } from "@/lib/format";
@@ -8,6 +9,7 @@ import { fmtCOP, fmtDateEs } from "@/lib/format";
 type ClienteRow = {
   id: string;
   nombre: string;
+  consultorio: string | null;
   telefono: string | null;
   email: string | null;
   direccion: string | null;
@@ -17,6 +19,8 @@ type ClienteRow = {
 type PedidoHist = { id: string; numero_pedido: number; estado: string; total: number; created_at: string };
 
 export function ClientesAdmin() {
+  const [error, setError] = useState("");
+  const seleccion = useRef("");
   const [clientes, setClientes] = useState<ClienteRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -40,7 +44,9 @@ export function ClientesAdmin() {
   }, []);
 
   function editar(c: ClienteRow) {
+    setError("");
     setEditando(c);
+    window.scrollTo({ top: 0 });
     setNombre(c.nombre || "");
     setTelefono(c.telefono || "");
     setDireccion(c.direccion || "");
@@ -50,42 +56,47 @@ export function ClientesAdmin() {
     if (!editando || !nombre.trim()) return;
     const supabase = createClient();
     if (!supabase) return;
-    await supabase.from("clientes").update({ nombre: nombre.trim(), telefono: telefono.trim(), direccion: direccion.trim() }).eq("id", editando.id);
+    const { error } = await supabase.from("clientes").update({ nombre: nombre.trim(), telefono: telefono.trim(), direccion: direccion.trim(), ...(direccion.trim() !== editando.direccion ? { lat: null, lng: null, ubicacion_aprox: false } : {}) }).eq("id", editando.id);
+    if (error) return setError("No se pudieron guardar los cambios.");
     setEditando(null);
     load();
   }
 
   async function eliminar(id: string) {
-    if (!confirm("¿Eliminar este cliente? Su historial de pedidos seguirá existiendo pero sin ficha asociada.")) return;
+    if (!confirm("¿Eliminar esta ficha sin pedidos?")) return;
     const supabase = createClient();
     if (!supabase) return;
-    await supabase.from("clientes").delete().eq("id", id);
+    const { error } = await supabase.from("clientes").delete().eq("id", id);
+    if (error) return setError("No se puede eliminar una ficha con registros relacionados.");
     load();
   }
 
   async function toggleHistorial(c: ClienteRow) {
     if (expandido === c.id) { setExpandido(null); return; }
+    seleccion.current = c.id;
+    setHistorial([]);
     setExpandido(c.id);
     const supabase = createClient();
     if (!supabase) return;
     const { data } = await supabase.from("pedidos").select("*").eq("cliente_id", c.id).order("created_at", { ascending: false });
-    setHistorial((data as PedidoHist[]) ?? []);
+    if (seleccion.current === c.id) setHistorial((data as PedidoHist[]) ?? []);
   }
 
   const filtrados = useMemo(() => {
     if (!search.trim()) return clientes;
     const q = search.trim().toLowerCase();
-    return clientes.filter((c) => c.nombre.toLowerCase().includes(q));
+    return clientes.filter((c) => [c.nombre, c.consultorio, c.telefono, c.direccion].join(" ").toLowerCase().includes(q));
   }, [clientes, search]);
 
   if (loading) return <p className="text-muted">Cargando...</p>;
 
   return (
     <div>
+      {error && <p role="alert" className="mb-3 text-sm text-danger">{error}</p>}
       {editando && (
         <div className="mb-6 rounded-lg border border-border bg-surface p-6">
           <h3 className="mb-1 text-[1.02rem] font-bold">Editar cliente</h3>
-          <p className="mb-4 text-[0.8rem] text-muted-light">Los clientes se registran ellos mismos desde &quot;Mi cuenta&quot;. Aquí solo puedes corregir sus datos.</p>
+          <p className="mb-4 text-[0.8rem] text-muted-light">Esta ficha se usará en los próximos pedidos.</p>
           <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Nombre" className="rounded-[10px] border border-border-strong px-3.5 py-2.5 text-[0.88rem]" />
             <input value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="Teléfono" className="rounded-[10px] border border-border-strong px-3.5 py-2.5 text-[0.88rem]" />
@@ -103,65 +114,43 @@ export function ClientesAdmin() {
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Buscar cliente por nombre..."
+          aria-label="Buscar cliente" placeholder="Nombre, consultorio, celular o dirección"
           className="w-full rounded-full border border-border-strong py-3 pl-10 pr-3.5 text-[0.86rem] outline-none focus:border-deep"
         />
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-border">
-        <table className="w-full text-[0.83rem]">
-          <thead>
-            <tr className="bg-bg-soft text-left text-[0.7rem] uppercase text-muted">
-              <th className="px-4 py-2.5">Nombre</th>
-              <th className="px-4 py-2.5">Teléfono</th>
-              <th className="px-4 py-2.5">Email</th>
-              <th className="px-4 py-2.5">Dirección</th>
-              <th className="px-4 py-2.5">Pedidos</th>
-              <th className="px-4 py-2.5">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {!filtrados.length && (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-light">Ningún cliente coincide con la búsqueda.</td></tr>
+      <div className="tarjeta divide-y divide-border">
+        {!filtrados.length && <p className="p-5 text-sm text-muted">No hay clientes para mostrar.</p>}
+        {filtrados.map((c) => (
+          <article key={c.id} className="p-4 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0 break-words">
+                <h2 className="font-semibold">{c.nombre}{c.consultorio && ` · ${c.consultorio}`}</h2>
+                <p className="text-muted">{c.direccion}</p>
+                {c.telefono && <a className="inline-block py-1 text-deep" href={`tel:${c.telefono}`}>{c.telefono}</a>}
+                {c.email && <p className="text-muted">{c.email}</p>}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {c.telefono && <a className="btn-suave px-3 text-sm" target="_blank" rel="noopener noreferrer" href={waLink("", c.telefono)}>WhatsApp</a>}
+                <button onClick={() => toggleHistorial(c)} aria-expanded={expandido === c.id} className="btn-suave px-3 text-sm">Pedidos ({c.pedidos?.[0]?.count ?? 0})</button>
+                <button onClick={() => editar(c)} className="btn-borde px-3 text-sm">Editar</button>
+                {c.pedidos?.[0]?.count === 0 && <button onClick={() => eliminar(c.id)} className="btn px-3 text-sm text-danger">Eliminar</button>}
+              </div>
+            </div>
+            {expandido === c.id && (
+              <div className="mt-3 rounded-md bg-paper p-3">
+                {!historial.length && <p className="text-muted">Sin pedidos para mostrar.</p>}
+                {historial.map((p) => (
+                  <div key={p.id} className="flex flex-wrap justify-between gap-2 py-1">
+                    <span>#{p.numero_pedido} · {fmtDateEs(p.created_at)}</span>
+                    <span className="capitalize">{p.estado}</span>
+                    <strong>{fmtCOP(p.total)}</strong>
+                  </div>
+                ))}
+              </div>
             )}
-            {filtrados.map((c) => (
-              <Fragment key={c.id}>
-                <tr className="border-t border-border">
-                  <td className="px-4 py-2.5">{c.nombre}</td>
-                  <td className="px-4 py-2.5">{c.telefono || "—"}</td>
-                  <td className="px-4 py-2.5">{c.email || "—"}</td>
-                  <td className="px-4 py-2.5">{c.direccion || "—"}</td>
-                  <td className="px-4 py-2.5">{c.pedidos?.[0]?.count ?? 0} pedido{(c.pedidos?.[0]?.count ?? 0) === 1 ? "" : "s"}</td>
-                  <td className="whitespace-nowrap px-4 py-2.5">
-                    <button onClick={() => toggleHistorial(c)} className="mr-1 rounded-full bg-bg-soft px-3 py-1.5 text-[0.72rem] font-semibold hover:text-deep">Historial</button>
-                    <button onClick={() => editar(c)} className="mr-1 rounded-full bg-bg-soft px-3 py-1.5 text-[0.72rem] font-semibold hover:text-deep">Editar</button>
-                    <button onClick={() => eliminar(c.id)} className="rounded-full bg-bg-soft px-3 py-1.5 text-[0.72rem] font-semibold hover:text-danger">Eliminar</button>
-                  </td>
-                </tr>
-                {expandido === c.id && (
-                  <tr className="border-t border-border bg-bg-soft">
-                    <td colSpan={6} className="px-4 py-3">
-                      {!historial.length ? (
-                        <p className="text-[0.8rem] text-muted-light">Este cliente aún no tiene pedidos.</p>
-                      ) : (
-                        <table className="w-full bg-surface text-[0.8rem]">
-                          <thead>
-                            <tr className="text-left"><th className="px-2 py-1.5">Pedido</th><th className="px-2 py-1.5">Fecha</th><th className="px-2 py-1.5">Estado</th><th className="px-2 py-1.5">Total</th></tr>
-                          </thead>
-                          <tbody>
-                            {historial.map((p) => (
-                              <tr key={p.id}><td className="px-2 py-1.5">#{p.numero_pedido}</td><td className="px-2 py-1.5">{fmtDateEs(p.created_at)}</td><td className="px-2 py-1.5">{p.estado}</td><td className="px-2 py-1.5">{fmtCOP(p.total)}</td></tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      )}
-                    </td>
-                  </tr>
-                )}
-              </Fragment>
-            ))}
-          </tbody>
-        </table>
+          </article>
+        ))}
       </div>
     </div>
   );
